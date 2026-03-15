@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:guitartutorials
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: validate
+  h2:
+    console:
+      enabled: true
+  flyway:
+    locations: classpath:db/migration
+tutorials:
+  path: ${TUTORIALS_PATH:./tutorials}

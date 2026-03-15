@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    image: guitar-tutorial-backend
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - TUTORIALS_PATH=/tutorials
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=guitartutorials
+      - POSTGRES_USER=guitar
+      - POSTGRES_PASSWORD=guitar
+      - CORS_ORIGINS=http://localhost:3000
+    volumes:
+      - ${TUTORIALS_DIR:-./tutorials}:/tutorials:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: guitar-tutorial-frontend
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: guitartutorials
+      POSTGRES_USER: guitar
+      POSTGRES_PASSWORD: guitar
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guitar -d guitartutorials"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  pgdata:

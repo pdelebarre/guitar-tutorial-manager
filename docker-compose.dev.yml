@@ -1,0 +1,26 @@
+version: '3.8'
+
+# Development override: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      - TUTORIALS_PATH=/tutorials
+    volumes:
+      - ${TUTORIALS_DIR:-./tutorials}:/tutorials:ro
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+
+  db:
+    ports:
+      - "5432:5432"
